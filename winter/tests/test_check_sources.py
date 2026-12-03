@@ -45,6 +45,33 @@ class ParsePageTests(unittest.TestCase):
     def test_missing_headings_is_a_problem(self):
         self.assertTrue(cs.parse_page("<div>redesigned</div>")[1])
 
+    def test_unrelated_heading_ends_the_group_columns(self):
+        cell = '<td class="wsite-multicol-col"><h2>{}</h2><a href="/uploads/{}.pdf">F</a></td>'
+        extra = ('<table><tr class="wsite-multicol-tr">' + cell.format("Volunteer forms", "a")
+                 + cell.format("Medical", "b") + "</tr></table>")
+        links, problems = cs.parse_page(fixture("insteps.html") + extra)
+        self.assertEqual(links, [])
+        self.assertEqual(len(problems), 2)
+
+    def test_full_width_unrelated_heading_ends_the_group_columns(self):
+        extra = ('<h2>Volunteer forms</h2><table><tr class="wsite-multicol-tr">'
+                 '<td class="wsite-multicol-col"><a href="/uploads/a.pdf">A</a></td>'
+                 '<td class="wsite-multicol-col"></td></tr></table>')
+        links, problems = cs.parse_page(fixture("insteps.html") + extra)
+        self.assertEqual(links, [])
+        self.assertIn("a.pdf", problems[0])
+
+    def test_other_season_heading_is_not_a_group(self):
+        links, problems = cs.parse_page(fixture("weekly-updates.html").replace("2027 Winter Guard", "2026 Winter Guard"))
+        self.assertEqual(links, [])
+        self.assertTrue(problems)
+
+    def test_heading_naming_both_groups_is_not_guessed(self):
+        html = fixture("weekly-updates.html").replace("2027 Winter Guard", "2027 Winter Guard and 2027 Winter Drumline")
+        links, problems = cs.parse_page(html)
+        self.assertEqual(links, [])
+        self.assertTrue(problems)
+
     def test_source_key_and_date(self):
         self.assertEqual(cs.source_key("https://docs.google.com/document/d/ABC_1-x/edit?usp=sharing"), "ABC_1-x")
         self.assertEqual(cs.link_date("11/22/2026 - Weekly Update"), "2026-11-22")
@@ -170,6 +197,43 @@ class CheckTests(unittest.TestCase):
         r = cs.check(self.root, self.workdir, TODAY, fetch=lambda url, head=False: cs.Response(0, {}, b""))
         self.assertEqual({(p["group"], p["kind"]) for p in r["problems"]},
                          {(g, k) for g in ("guard", "drumline") for k in ("updates", "insteps")})
+
+    def test_pdf_with_new_link_date_is_downloaded_again(self):
+        self.link_url, self.pdf_etag = self.pdf_url, '"abc"'
+        item = [i for i in self.run_check()["items"] if i["kind"] == "updates"][0]
+        cs.record(self.root, item, "winter/guard/updates/2026-11-22.md", TODAY)
+        self.link_text = "11/29/2026 - Weekly Update"
+        item = [i for i in self.run_check()["items"] if i["kind"] == "updates"][0]
+        self.assertEqual((item["status"], item["date"]), ("new", "2026-11-29"))
+        self.assertEqual(Path(item["source_file"]).read_bytes(), b"%PDF-1.7 instep")
+
+    def test_unexpected_error_on_one_link_keeps_the_other(self):
+        self.drumline = True
+
+        def fetch(url, head=False):
+            if GUARD_DOC in url and "export" in url:
+                raise RuntimeError("boom")
+            return self.fetch(url, head)
+
+        r = cs.check(self.root, self.workdir, TODAY, fetch=fetch)
+        self.assertEqual([i["group"] for i in r["items"]], ["drumline"])
+        self.assertEqual([p["group"] for p in r["problems"]], ["guard"])
+
+    def test_one_doc_listed_under_two_dates_uses_the_latest(self):
+        self.record_first()
+        self.doc_body = b"next week"
+        newer = (f'<a class="x" href="{GUARD_URL}"><span>11/29/2026 - Weekly Update</span></a>'
+                 '<div class="wsite-spacer"')
+
+        def fetch(url, head=False):
+            response = self.fetch(url, head)
+            if url.endswith("weekly-updates.html"):
+                page = response.body.decode().replace('<div class="wsite-spacer"', newer, 1)
+                return cs.Response(200, {}, page.encode())
+            return response
+
+        items = cs.check(self.root, self.workdir, TODAY, fetch=fetch)["items"]
+        self.assertEqual([(i["status"], i["date"]) for i in items], [("new", "2026-11-29")])
 
     def test_after_season_does_nothing(self):
         r = self.run_check(today=date(2027, 5, 1))

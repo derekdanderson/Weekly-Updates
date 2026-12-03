@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 SITE = "https://www.irondalebands.org/"
-GROUPS = {"guard": "winter guard", "drumline": "winter drumline"}
+GROUPS = {"guard": "2027 Winter Guard", "drumline": "2027 Winter Drumline"}
 
 PAGES = {"updates": "weekly-updates.html", "insteps": "insteps.html"}
 SEASON_END = date(2027, 4, 30)
@@ -47,6 +47,7 @@ class _ColumnParser(HTMLParser):
         self.heading = None
         self.link = None
         self.group_columns = {}  # column index -> group
+        self.found_groups = set()
         self.width = 0           # column count of the heading row
         self.links = []
         self.problems = []
@@ -75,8 +76,11 @@ class _ColumnParser(HTMLParser):
 
     def handle_endtag(self, tag):
         if tag == "h2" and self.heading is not None:
-            if self.columns:
-                self.columns[-1]["headings"].append(_clean(self.heading))
+            text = _clean(self.heading)
+            if text and self.columns:
+                self.columns[-1]["headings"].append(text)
+            elif text:
+                self.group_columns = {}  # a full-width heading starts an unrelated section
             self.heading = None
         elif tag == "a" and self.link is not None:
             self._finish_link()
@@ -99,18 +103,28 @@ class _ColumnParser(HTMLParser):
             self._unassigned(found)
 
     def _finish_row(self, row):
-        for index, column in enumerate(row):
-            for heading in column["headings"]:
-                for group, name in GROUPS.items():
-                    if name in heading.lower():
-                        self.group_columns[index] = group
-                        self.width = len(row)
+        self._read_headings(row)
         for index, column in enumerate(row):
             for url, text in column["links"]:
                 if len(row) == self.width and index in self.group_columns:
                     self.links.append(Link(self.group_columns[index], url, text))
                 else:
                     self._unassigned((url, text))
+
+    def _read_headings(self, row):
+        """A row with headings replaces the column mapping; anything unclear leaves it empty."""
+        found, unclear = {}, False
+        for index, column in enumerate(row):
+            for heading in column["headings"]:
+                named = [group for group, name in GROUPS.items() if name.lower() in heading.lower()]
+                if len(named) != 1 or named[0] in found.values() or index in found:
+                    unclear = True
+                else:
+                    found[index] = named[0]
+        if any(column["headings"] for column in row):
+            self.group_columns = {} if unclear else found
+            self.width = len(row)
+            self.found_groups.update(self.group_columns.values())
 
     def _unassigned(self, found):
         self.problems.append(f"Cannot tell which group this link belongs to: {found[1]!r} {found[0]}")
@@ -126,8 +140,8 @@ def parse_page(html):
     parser.feed(_content_section(html))
     parser.close()
     for group, name in GROUPS.items():
-        if group not in parser.group_columns.values():
-            parser.problems.append(f"No {name.title()!r} heading found on the page")
+        if group not in parser.found_groups:
+            parser.problems.append(f"No clear {name!r} column heading found on the page")
     return parser.links, parser.problems
 
 
@@ -218,7 +232,9 @@ def _check_link(link, kind, entries, listed, workdir, number, fetch, today):
     if entry is None and kind == "updates":
         # A different file posted in place of one already sent for the same date.
         previous = next((e for k, e in entries.items() if e.get("date") == when and k not in listed), None)
-    body, sha256, etag, suffix = _download(link, entry, fetch)
+    # A weekly update under a new date is downloaded in full even if the file's ETag is unchanged.
+    same_issue = entry is not None and (kind != "updates" or entry.get("date") == when)
+    body, sha256, etag, suffix = _download(link, entry if same_issue else None, fetch)
     if previous is None or (kind == "updates" and previous.get("date") != when):
         status, previous = "new", None
     elif entry is not None and entry["sha256"] == sha256:
@@ -232,6 +248,16 @@ def _check_link(link, kind, entries, listed, workdir, number, fetch, today):
     return {"group": link.group, "kind": kind, "status": status, "key": key, "url": link.url,
             "text": link.text, "date": when, "sha256": sha256, "etag": etag,
             "source_file": str(source_file), "previous_file": previous["file"] if previous else None}
+
+
+def _latest_per_file(links):
+    """Keep one link per group and file: the one with the latest date in its text."""
+    kept = {}
+    for link in links:
+        key = (link.group, source_key(link.url))
+        if key not in kept or (link_date(link.text) or "") > (link_date(kept[key].text) or ""):
+            kept[key] = link
+    return list(kept.values())
 
 
 def check(root, workdir, today, fetch=curl_fetch):
@@ -255,16 +281,12 @@ def check(root, workdir, today, fetch=curl_fetch):
             problem(None, kind, f"{page}: {message}")
         listed = {source_key(link.url) for link in links}
         tracked = {group: _load(_checksum_path(root, group, kind)) for group in GROUPS}
-        seen = set()
-        for number, link in enumerate(links):
-            if (link.group, link.url) in seen:
-                continue
-            seen.add((link.group, link.url))
+        for number, link in enumerate(_latest_per_file(links)):
             entries = tracked[link.group]
             before = json.dumps(entries, sort_keys=True)
             try:
                 item = _check_link(link, kind, entries, listed, workdir, number, fetch, today)
-            except ValueError as error:
+            except Exception as error:  # one bad link must not stop the other group
                 problem(link.group, kind, f"{link.text!r} {link.url}: {error}")
                 continue
             if item:
