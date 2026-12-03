@@ -31,7 +31,7 @@ Derek chose the single daily task.
 ## The task
 
 - A new cloud scheduled task, "Winter updates check", on `derekdanderson/Weekly-Updates`, with the GitHub and Slack connectors.
-- Runs once a day at 7:00pm Central.
+- Runs once a day at 9:00am Central.
 - Each run checks both groups on `weekly-updates.html` and `insteps.html`, taking each link from under that group's heading. Pages are read with `curl`, not WebFetch.
 - Sources may be Google Docs or PDFs. Google Docs are read through their Markdown export, which keeps hyperlinks and gave an identical SHA-256 on two downloads on 2026-12-03.
 - Change detection: a `.checksums.json` in each `updates/` and `insteps/` folder, keyed by source (Google Doc ID or PDF URL). Google Docs compare the export's SHA-256; PDFs keep fall's ETag-then-SHA-256 check.
