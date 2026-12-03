@@ -292,3 +292,48 @@ The "Dr. L" shorthand applies to weekly update body text where Derek is paraphra
 Thank you!
 Dr. Longabaugh
 ```
+
+---
+
+# Winter Season (Winter Guard and Winter Drumline)
+
+Everything above applies to winter posts except where this section says otherwise.
+
+## Groups
+
+| | Winter Guard | Winter Drumline |
+|---|---|---|
+| Director (name used in posts) | Michelle | Paul |
+| Director mention | `<@U02SEA07F1N>` | `<@U02SEA09848>` |
+| Paste target | `<#C0BPQSWD3HR\|2027-winter-guard>` | `<#C0BPQT2CN2X\|2027-drumline>` |
+| Header | `IRONDALE WINTER GUARD` | `IRONDALE WINTER DRUMLINE` |
+| Archive folder | `winter/guard/` | `winter/drumline/` |
+
+## DM Layout
+
+1. First line: `Paste into` followed by the group's paste target.
+2. For a revised document only: a bulleted list of what changed since the last version.
+3. The draft itself.
+
+One DM per document. Drafts go to Derek's DM, the same as in fall; there is no Wednesday rule in winter.
+
+## Header
+
+```
+:ihsmk_knight: **IRONDALE WINTER GUARD** :ihsmk_knight:
+**[Weekly Update – November 22, 2026](SOURCE_URL)**
+```
+
+Use `IRONDALE WINTER DRUMLINE` for drumline. The subtitle links to the source document (Google Doc or PDF). Insteps use the same header above the Instep title.
+
+## Voice
+
+- Use the director's first name ("Michelle" or "Paul") wherever fall used "Dr. L", including in place of "I", "me" and "my" in weekly updates.
+- When a post tells readers to contact the director, use the director mention from the table. Do not include director email addresses; this repo is public.
+- The "Dr. L" rules apply only where a document actually names Dr. Longabaugh.
+- Insteps: sign off exactly as the source document does.
+- If it is unclear who wrote a document, keep the source wording and say so to Derek on a line above the draft.
+
+## Links
+
+The Important Dates label still links to `https://www.irondalebands.org/calendar.html`. A weekly update or Instep "posted on our website" links to `weekly-updates.html` or `insteps.html` as in fall.

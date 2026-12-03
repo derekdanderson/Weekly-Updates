@@ -54,3 +54,20 @@ Check order, cheapest first:
 Always update `last_checked` and the stored `etag`/`sha256` after a run, regardless of whether the content changed.
 
 An Instep is tied to a specific event and may be revised in place on irondalebands.org after its initial posting — the source PDF's URL doesn't change, only its content — so `insteps/.checksums.json` is keyed by event slug and checked every run. Weekly updates get a new dated URL each week, so `updates/.checksums.json` is keyed by issue date (`YYYY-MM-DD`); its main value is catching the (rare) case where that week's PDF is corrected in place at the same URL after already being committed. The site doesn't reliably expose trustworthy `Last-Modified` data, which is why both use ETag/hash instead of a date comparison.
+
+## Winter
+
+Winter Guard and Winter Drumline each get their own weekly updates and Insteps.
+
+- `winter/guard/` and `winter/drumline/` — each has `updates/YYYY-MM-DD.md` and `insteps/2027-instep-N-slug.md`, with a `.checksums.json` per folder
+- `winter/check_sources.py` — reads both listing pages and reports new or revised documents (Google Docs or PDFs)
+- `winter/task_prompt.md` — instructions for the "Winter updates check" cloud task, daily at 7:00pm Central through April 30, 2027
+- Formatting: the Winter Season section of `slack_post_formatting_guide.md`
+
+The listing pages are side-by-side columns, so a link belongs to the group whose heading is in the same column. A link that can't be placed is reported, not guessed.
+
+Run the tests with:
+
+```bash
+python3 -m unittest discover -s winter/tests
+```
