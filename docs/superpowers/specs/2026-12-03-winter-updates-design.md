@@ -63,6 +63,10 @@ winter/
 3. With Derek's OK, create the task and run it once. Expected result: one draft for Guard's 11/22 update, nothing for Drumline.
 4. If the cloud environment cannot reach Google Docs, try the Google Drive connector, and tell Derek.
 
+## Change on 2026-12-03, after the first run
+
+Derek asked for messages from Knight Bot, as the calendar sync sends them, and for drafts with no posting instructions. This replaces the Slack connector delivery and the "name the channel to paste into" line above. Revision change lists and notes go in separate messages.
+
 ## Separate issue
 
 `.claude/settings.local.json` on public `main` contains a Slack bot token. Revoking it is Derek's action and is not part of this work.

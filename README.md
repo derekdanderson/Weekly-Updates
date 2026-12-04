@@ -61,6 +61,7 @@ Winter Guard and Winter Drumline each get their own weekly updates and Insteps.
 
 - `winter/guard/` and `winter/drumline/` — each has `updates/YYYY-MM-DD.md` and `insteps/2027-instep-N-slug.md`, with a `.checksums.json` per folder
 - `winter/check_sources.py` — reads both listing pages and reports new or revised documents (Google Docs or PDFs)
+- `winter/send_dm.py` — sends drafts to Derek as Knight Bot, using the `KNIGHT_BOT_TOKEN` environment variable
 - `winter/task_prompt.md` — instructions for the "Winter updates check" cloud task, daily at 7:00pm Central through April 30, 2027
 - Formatting: the Winter Season section of `slack_post_formatting_guide.md`
 

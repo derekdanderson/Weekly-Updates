@@ -305,23 +305,33 @@ Everything above applies to winter posts except where this section says otherwis
 |---|---|---|
 | Director (name used in posts) | Michelle | Paul |
 | Director mention | `<@U02SEA07F1N>` | `<@U02SEA09848>` |
-| Paste target | `<#C0BPQSWD3HR\|2027-winter-guard>` | `<#C0BPQT2CN2X\|2027-drumline>` |
 | Header | `IRONDALE WINTER GUARD` | `IRONDALE WINTER DRUMLINE` |
 | Archive folder | `winter/guard/` | `winter/drumline/` |
 
-## DM Layout
+## Delivery
 
-1. First line: `Paste into` followed by the group's paste target.
-2. For a revised document only: a bulleted list of what changed since the last version.
-3. The draft itself.
+- Winter drafts are sent to Derek's DM by the Knight Bot app with `winter/send_dm.py`, not the Slack connector. There is no Wednesday rule in winter.
+- One message per document containing only the post, so it can be copied as is: no posting instructions, notes or labels.
+- For a revised document, send the list of what changed as a separate message before the draft.
+- Notes for Derek (problems, how a document was read) go in a separate message.
 
-One DM per document. Drafts go to Derek's DM, the same as in fall; there is no Wednesday rule in winter.
+## Syntax
+
+Knight Bot messages are plain text in Slack mrkdwn, with no blocks. Wherever the fall sections show standard markdown, write:
+
+| Effect | Syntax |
+|---|---|
+| Bold | `*text*` |
+| Italic | `_text_` |
+| Link | `<URL\|text>` |
+| Bold link | `*<URL\|text>*` |
+| Email link | `<mailto:address\|address>` |
 
 ## Header
 
 ```
-:ihsmk_knight: **IRONDALE WINTER GUARD** :ihsmk_knight:
-**[Weekly Update – November 22, 2026](SOURCE_URL)**
+:ihsmk_knight: *IRONDALE WINTER GUARD* :ihsmk_knight:
+*<SOURCE_URL|Weekly Update – November 22, 2026>*
 ```
 
 Use `IRONDALE WINTER DRUMLINE` for drumline. The subtitle links to the source document (Google Doc or PDF). Insteps use the same header above the Instep title.
@@ -332,7 +342,7 @@ Use `IRONDALE WINTER DRUMLINE` for drumline. The subtitle links to the source do
 - When a post tells readers to contact the director, use the director mention from the table. Do not include director email addresses; this repo is public.
 - The "Dr. L" rules apply only where a document actually names Dr. Longabaugh.
 - Insteps: sign off exactly as the source document does.
-- If it is unclear who wrote a document, keep the source wording and say so to Derek on a line above the draft.
+- If it is unclear who wrote a document, keep the source wording and tell Derek in a separate message.
 
 ## Links
 
