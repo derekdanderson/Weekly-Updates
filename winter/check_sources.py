@@ -165,7 +165,7 @@ def curl_fetch(url, head=False):
     """Fetch a URL with curl, following redirects. Status 0 means curl itself failed."""
     with tempfile.TemporaryDirectory() as temp:
         header_file, body_file = Path(temp, "headers"), Path(temp, "body")
-        command = ["curl", "-sL", "-A", "Mozilla/5.0", "--max-time", "60",
+        command = ["curl", "-sL", "--max-time", "60",
                    "-D", str(header_file), "-o", str(body_file), "-w", "%{http_code}"]
         if head:
             command.append("-I")
