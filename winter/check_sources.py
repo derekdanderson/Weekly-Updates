@@ -151,10 +151,12 @@ def source_key(url):
 
 
 def link_date(text):
-    match = re.search(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b", text)
+    match = re.search(r"\b(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})\b", text)
     if not match:
         return None
     month, day, year = map(int, match.groups())
+    if year < 100:
+        year += 2000
     try:
         return date(year, month, day).isoformat()
     except ValueError:

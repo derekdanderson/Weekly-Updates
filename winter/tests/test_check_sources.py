@@ -75,6 +75,8 @@ class ParsePageTests(unittest.TestCase):
     def test_source_key_and_date(self):
         self.assertEqual(cs.source_key("https://docs.google.com/document/d/ABC_1-x/edit?usp=sharing"), "ABC_1-x")
         self.assertEqual(cs.link_date("11/22/2026 - Weekly Update"), "2026-11-22")
+        self.assertEqual(cs.link_date("12/27/26 - Weekly Update"), "2026-12-27")
+        self.assertIsNone(cs.link_date("12/27/202 - Weekly Update"))
         self.assertIsNone(cs.link_date("Weekly Update"))
 
 
